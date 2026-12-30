@@ -63,8 +63,8 @@ test("detects a signed JWT in body", () => {
   assert.deepEqual(cats, ["signed-jwt"]);
 });
 
-test("does not match a prefix of an overlong JWT signature (#922)", () => {
-  assert.deepEqual(scanForSecrets(entry({ body: JWT_OVERLONG_SIGNATURE })), []);
+test("detects a JWT signature longer than 4000 characters", () => {
+  assert.deepEqual(scanForSecrets(entry({ body: JWT_OVERLONG_SIGNATURE })), ["signed-jwt"]);
 });
 
 test("detects a valid JWT start nested in an overlong segment (#922)", () => {

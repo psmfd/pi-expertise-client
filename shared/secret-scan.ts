@@ -35,15 +35,14 @@ export const SECRET_PATTERNS: Array<{ name: string; re: RegExp }> = [
   // body to match the longer ghs_ format — in lockstep with secrets-guard.
   { name: "github-token", re: /gh[oprsu]_[A-Za-z0-9]{36,}/ },
   { name: "github-pat-fine-grained", re: /github_pat_[A-Za-z0-9_]{82,}/ },
-  // Signed JWT — header.payload.signature, each segment length-bounded (`eyJ` is
+  // Signed JWT — header.payload.signature, each segment has a minimum length (`eyJ` is
   // base64url `{"`). Signed tokens only; unsigned/alg:none is out of scope
   // (framework ADR-095 / #64). The pattern text does not match its own regex.
   {
     name: "signed-jwt",
-    // Segments upper-bounded ({10,4000}) so the chained `{n,}\.` shape cannot
-    // drive O(n²) backtracking on adversarial ~512KB non-dot input in the V8
-    // engine; a real JWT segment is far under 4000 chars (ADR-0071).
-    re: /eyJ[A-Za-z0-9_-]{10,4000}\.eyJ[A-Za-z0-9_-]{10,4000}\.[A-Za-z0-9_-]{10,4000}(?![A-Za-z0-9_-])/,
+    // Try once per base64url run. The lookahead allows an embedded header
+    // without restarting a long scan at every eyJ in the same run.
+    re: /(?:^|[^A-Za-z0-9_-])(?=[A-Za-z0-9_-]*eyJ[A-Za-z0-9_-]{10})[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
   },
   // Authorization: Bearer <20+ token chars>. Case-insensitive on both words; the
   // length bound keeps placeholders (`Bearer %s`, `Bearer <key>`, `Bearer $VAR`)
